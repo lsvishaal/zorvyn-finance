@@ -29,6 +29,8 @@ Thumbs.db
 .vscode/
 .idea/
 *.swp
+CLAUDE.md
+
 
 # Data directory (created at runtime)
 backend/data/

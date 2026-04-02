@@ -6,7 +6,7 @@ help: ## show available targets
 
 # ── Local development ─────────────────────────────────────────────────────────
 install: ## install all dependencies (uv sync + npm install)
-	cd backend && uv sync
+	cd backend && uv sync --extra dev
 	cd frontend && npm install
 
 dev-backend: ## run backend with hot-reload on :8000

@@ -6,7 +6,7 @@ Next.js 14 (App Router) dashboard with animations and real-time finance data vis
 
 ```bash
 npm install
-cp .env.example .env.local
+# cp .env.example .env.local  # optional — defaults to http://localhost:8000
 npm run dev
 ```
 
