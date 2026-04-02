@@ -17,12 +17,45 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 
 const roleBadgeClass: Record<string, string> = {
-  admin: "bg-violet-500/20 text-violet-400 hover:bg-violet-500/20",
-  analyst: "bg-blue-500/20 text-blue-400 hover:bg-blue-500/20",
-  viewer: "bg-zinc-700/50 text-zinc-400 hover:bg-zinc-700/50",
+  admin: "bg-violet-500/15 text-violet-400 hover:bg-violet-500/15",
+  analyst: "bg-blue-500/15 text-blue-400 hover:bg-blue-500/15",
+  viewer: "bg-zinc-700/40 text-zinc-400 hover:bg-zinc-700/40",
 };
+
+function getInitials(name: string) {
+  return name
+    .split(" ")
+    .map((n) => n[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+}
+
+const avatarColor: Record<string, string> = {
+  admin: "bg-violet-500/20 text-violet-300",
+  analyst: "bg-blue-500/20 text-blue-300",
+  viewer: "bg-zinc-700/50 text-zinc-400",
+};
+
+function SkeletonRow() {
+  return (
+    <TableRow className="border-zinc-800">
+      <TableCell className="py-3">
+        <div className="flex items-center gap-2.5">
+          <div className="skeleton h-8 w-8 rounded-full" />
+          <div className="skeleton h-3.5 w-24 rounded" />
+        </div>
+      </TableCell>
+      <TableCell><div className="skeleton h-3.5 w-36 rounded" /></TableCell>
+      <TableCell><div className="skeleton h-5 w-16 rounded-full" /></TableCell>
+      <TableCell><div className="skeleton h-3.5 w-20 rounded" /></TableCell>
+      <TableCell className="text-right"><div className="skeleton ml-auto h-6 w-16 rounded-full" /></TableCell>
+    </TableRow>
+  );
+}
 
 export default function UsersPage() {
   const router = useRouter();
@@ -31,7 +64,6 @@ export default function UsersPage() {
   const [loading, setLoading] = useState(true);
   const [toggling, setToggling] = useState<string | null>(null);
 
-  // Guard: admin only
   useEffect(() => {
     if (currentUser && currentUser.role !== "admin") {
       router.replace("/dashboard");
@@ -67,7 +99,7 @@ export default function UsersPage() {
     <>
       <Header title="Users" description="Manage team members and their access" />
       <div className="flex-1 p-6">
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900 overflow-hidden">
+        <div className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900">
           <Table>
             <TableHeader>
               <TableRow className="border-zinc-800 hover:bg-transparent">
@@ -79,47 +111,52 @@ export default function UsersPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {loading ? (
-                <TableRow>
-                  <TableCell colSpan={5} className="py-12 text-center text-zinc-600">
-                    Loading…
-                  </TableCell>
-                </TableRow>
-              ) : (
-                users.map((u, i) => (
-                  <motion.tr
-                    key={u.id}
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.04 }}
-                    className="border-b border-zinc-800 last:border-0"
-                  >
-                    <TableCell className="text-sm font-medium text-zinc-200">{u.full_name}</TableCell>
-                    <TableCell className="text-sm text-zinc-400">{u.email}</TableCell>
-                    <TableCell>
-                      <Badge className={roleBadgeClass[u.role] ?? ""}>
-                        {u.role}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-sm text-zinc-500">
-                      {new Date(u.created_at).toLocaleDateString("en-IN")}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <button
-                        disabled={toggling === u.id || u.id === currentUser?.id}
-                        onClick={() => handleToggleStatus(u.id, u.is_active)}
-                        className={`rounded-full px-3 py-1 text-xs font-medium transition-colors disabled:opacity-40 ${
-                          u.is_active
-                            ? "bg-emerald-500/20 text-emerald-400 hover:bg-rose-500/20 hover:text-rose-400"
-                            : "bg-zinc-700/50 text-zinc-500 hover:bg-emerald-500/20 hover:text-emerald-400"
-                        }`}
-                      >
-                        {toggling === u.id ? "…" : u.is_active ? "Active" : "Inactive"}
-                      </button>
-                    </TableCell>
-                  </motion.tr>
-                ))
-              )}
+              {loading
+                ? Array.from({ length: 3 }).map((_, i) => <SkeletonRow key={i} />)
+                : users.map((u, i) => (
+                    <motion.tr
+                      key={u.id}
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ delay: i * 0.05, duration: 0.2 }}
+                      className="border-b border-zinc-800/60 last:border-0"
+                    >
+                      <TableCell>
+                        <div className="flex items-center gap-2.5">
+                          <div
+                            className={cn(
+                              "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold",
+                              avatarColor[u.role] ?? "bg-zinc-700/50 text-zinc-400"
+                            )}
+                          >
+                            {getInitials(u.full_name)}
+                          </div>
+                          <span className="text-sm font-medium text-zinc-200">{u.full_name}</span>
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-sm text-zinc-400">{u.email}</TableCell>
+                      <TableCell>
+                        <Badge className={roleBadgeClass[u.role] ?? ""}>{u.role}</Badge>
+                      </TableCell>
+                      <TableCell className="text-sm text-zinc-500">
+                        {new Date(u.created_at).toLocaleDateString("en-IN")}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <button
+                          disabled={toggling === u.id || u.id === currentUser?.id}
+                          onClick={() => handleToggleStatus(u.id, u.is_active)}
+                          className={cn(
+                            "rounded-full px-3 py-1 text-xs font-medium transition-all disabled:cursor-not-allowed disabled:opacity-40",
+                            u.is_active
+                              ? "bg-emerald-500/15 text-emerald-400 hover:bg-rose-500/15 hover:text-rose-400"
+                              : "bg-zinc-700/40 text-zinc-500 hover:bg-emerald-500/15 hover:text-emerald-400"
+                          )}
+                        >
+                          {toggling === u.id ? "…" : u.is_active ? "Active" : "Inactive"}
+                        </button>
+                      </TableCell>
+                    </motion.tr>
+                  ))}
             </TableBody>
           </Table>
         </div>

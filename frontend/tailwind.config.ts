@@ -49,6 +49,20 @@ const config: Config = {
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
       },
+      keyframes: {
+        shimmer: {
+          "0%": { backgroundPosition: "-200% 0" },
+          "100%": { backgroundPosition: "200% 0" },
+        },
+      },
+      animation: {
+        shimmer: "shimmer 1.5s infinite linear",
+      },
+      boxShadow: {
+        "glow-emerald": "0 0 24px -4px rgba(16,185,129,0.25)",
+        "glow-rose": "0 0 24px -4px rgba(244,63,94,0.25)",
+        "glow-blue": "0 0 24px -4px rgba(59,130,246,0.25)",
+      },
     },
   },
   plugins: [require("tailwindcss-animate")],

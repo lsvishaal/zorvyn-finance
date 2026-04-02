@@ -62,5 +62,24 @@
   .text-balance {
     text-wrap: balance;
   }
+  .skeleton {
+    @apply animate-shimmer rounded bg-gradient-to-r from-zinc-800 via-zinc-700/80 to-zinc-800 bg-[length:200%_100%];
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #3f3f46;
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #52525b;
 }
 
