@@ -1,10 +1,10 @@
 import re
-from enum import Enum
+from enum import StrEnum
 
 from pydantic import BaseModel, Field, field_validator
 
 
-class RecordType(str, Enum):
+class RecordType(StrEnum):
     income = "income"
     expense = "expense"
 

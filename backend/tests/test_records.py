@@ -1,4 +1,3 @@
-import pytest
 
 _RECORD = {
     "amount": 1500.0,

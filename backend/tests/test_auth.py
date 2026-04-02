@@ -1,4 +1,3 @@
-import pytest
 
 
 async def test_login_valid_credentials(client, db):

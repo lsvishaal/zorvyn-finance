@@ -1,3 +1,4 @@
+from datetime import UTC
 from typing import Annotated
 
 import aiosqlite
@@ -19,10 +20,10 @@ _credentials_exception = HTTPException(
 
 
 def create_access_token(data: dict) -> str:
-    from datetime import datetime, timedelta, timezone
+    from datetime import datetime, timedelta
 
     payload = data.copy()
-    expire = datetime.now(timezone.utc) + timedelta(minutes=settings.access_token_expire_minutes)
+    expire = datetime.now(UTC) + timedelta(minutes=settings.access_token_expire_minutes)
     payload["exp"] = expire
     return jwt.encode(payload, settings.secret_key, algorithm=settings.algorithm)
 

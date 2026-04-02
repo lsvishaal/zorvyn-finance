@@ -40,7 +40,8 @@ async def create(db: aiosqlite.Connection, data: UserCreate) -> UserResponse:
         (user_id, data.email, pwd_hash, data.full_name, data.role.value),
     )
     await db.commit()
-    return (await get_by_id(db, user_id)).model_dump()  # type: ignore[union-attr]
+    user = await get_by_id(db, user_id)
+    return UserResponse.model_validate(user.model_dump())  # type: ignore[union-attr]
 
 
 async def update_status(db: aiosqlite.Connection, user_id: str, is_active: bool) -> UserResponse | None:

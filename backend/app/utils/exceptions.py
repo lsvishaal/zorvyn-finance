@@ -18,7 +18,7 @@ def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(RequestValidationError)
     async def validation_error_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
         errors = [
-            {"field": ".".join(str(l) for l in e["loc"]), "message": e["msg"]}
+            {"field": ".".join(str(loc) for loc in e["loc"]), "message": e["msg"]}
             for e in exc.errors()
         ]
         return JSONResponse(

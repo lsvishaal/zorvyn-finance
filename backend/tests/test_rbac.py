@@ -1,4 +1,3 @@
-import pytest
 
 
 async def test_admin_can_list_users(client, admin_token):

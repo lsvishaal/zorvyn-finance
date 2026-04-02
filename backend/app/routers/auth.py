@@ -8,7 +8,7 @@ from app.database import get_db
 from app.middleware.auth import create_access_token
 from app.middleware.rbac import require_admin
 from app.models.auth import LoginRequest, Token
-from app.models.user import UserCreate, UserInDB, UserResponse
+from app.models.user import UserCreate, UserInDB
 from app.services import user_service
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -54,17 +54,11 @@ async def register(
     if existing:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Email already registered")
 
-    user_id = str(uuid.uuid4())
-    pwd_hash = user_service.hash_password(data.password)
-    await db.execute(
-        "INSERT INTO users (id, email, password_hash, full_name, role) VALUES (?, ?, ?, ?, ?)",
-        (user_id, data.email, pwd_hash, data.full_name, data.role.value),
-    )
+    user = await user_service.create(db, data)
     await db.execute(
         "INSERT INTO audit_log (id, user_id, action, resource) VALUES (?, ?, ?, ?)",
-        (str(uuid.uuid4()), user_id, "register", "users"),
+        (str(uuid.uuid4()), user.id, "register", "users"),
     )
     await db.commit()
 
-    user = await user_service.get_by_id(db, user_id)
-    return {"success": True, "data": UserResponse.model_validate(user.model_dump()).model_dump()}
+    return {"success": True, "data": user.model_dump()}
